@@ -1,0 +1,27 @@
+
+{% for interface in device.interfaces %}
+interface {{ interface.name }}
+ description {{ interface.description }}
+{% if interface.version == 4 %}
+ ip address {{ interface.ip }} {{ interface.dotted_mask }}
+{% endif %}
+ mtu 9260
+ ip ospf network point-to-point
+ ip ospf 1 area 0
+ no shut
+!
+{% endfor %}
+{% if settings.asn %
+router bgp {{ settings.asn }}
+ bgp log-neighbor-changes
+ bgp listen range {{ bgp_listen_range }} peer-group {{ bgp_peer_group }}
+ neighbor {{ bgp_peer_group }} peer-group
+ neighbor {{ bgp_peer_group }} remote-as 65000
+ !
+ address-family ipv4
+  neighbor {{ bgp_peer_group }} activate
+{% if device.role == 'Spine' %}
+  neighbor {{ bgp_peer_group }} route-reflector-client
+{% endif %}
+ exit-address-family
+{% endif %}

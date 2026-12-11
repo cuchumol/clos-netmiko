@@ -1,0 +1,26 @@
+!
+router ospf 1
+ router-id {{ device.loopback.ip }}
+!
+interface loopback 1
+ ip address {{ device.loopback.ip }} {{ device.loopback.dotted_mask }}
+ description {{ device.loopback.description }}
+ ip ospf 1 area 0
+!
+
+{% include 'cisco/links.j2' %}
+
+enable secret cisco
+aaa new-model
+aaa authentication login default group tacacs+ local
+aaa authentication enable default group tacacs+ enable
+aaa authorization exec default group tacacs+ local
+!
+{% for server in settings.tacacs_servers %}
+tacacs server {{ server.host }}
+  address ipv4 {{ server.host }}
+  key {{ server.key.get_secret_value() }}
+  timeout 5
+  single-connection
+!
+{% endfor %}
