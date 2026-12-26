@@ -11,7 +11,7 @@ interface {{ interface.name }}
  no shut
 !
 {% endfor %}
-{% if settings.asn %
+{% if settings.asn %}
 router bgp {{ settings.asn }}
  bgp log-neighbor-changes
  bgp listen range {{ bgp_listen_range }} peer-group {{ bgp_peer_group }}

@@ -1,6 +1,8 @@
 import ipaddress
 from utils import free_subnets
 from models import Settings
+import pytest
+
 
 
 def make_settings() -> Settings:

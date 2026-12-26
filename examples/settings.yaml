@@ -1,0 +1,53 @@
+pod: my_pod
+
+underlay: 
+  network: 10.10.10.0/24
+  mask: 31
+
+loopbacks:
+  underlay: 11.11.11.0/24
+  core: 11.11.12.0/24
+
+p2p_core:
+  network: 10.10.11.0/24
+  mask: 31
+
+
+bgp:
+  asn: 65000
+
+
+dc_ports:
+  leaf:
+    - Eth1/4
+    - Eth1/5
+    - Eth1/6
+  first_spine: Eth1/1  
+
+
+borders_ports:
+  border: 
+    - Eth1/1
+    - Eth1/2
+    - Eth1/3
+  core:
+    - Eth1/1
+    - Eth1/2
+    - Eth1/3
+
+
+core_ports:
+  infra:
+    - Eth1/5
+    - Eth1/6
+
+
+
+tacacs:
+  servers:
+    - host: 10.0.0.5
+      key: TACACS_KEY_1
+    - host: 10.0.0.6
+      key: TACACS_KEY_2
+    - host: 10.0.0.7
+      key: TACACS_KEY_3

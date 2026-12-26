@@ -54,26 +54,9 @@ def validate_state(
         core_loopback_pool: ipaddress.IPv4Network | ipaddress.IPv6Network, 
         ) -> StateInfo:
 
-    '''
-    underlay_pool: 10.10.10.0/24      
-    mask: 30
-    loopbacks_pool: 172.19.132.0/24
-    links:
-    "spine1:Eth1|leaf1:Eth1": 10.10.10.0/30
-    "spine1:Eth2|leaf1:Eth2": 10.10.10.4/30
-    loopbacks:
-    spine1: 172.19.132.1/32
-    provisioned:
-    spine1: new
-    Leaf1: provisioned
-    Leaf2: fail_provisioned
-    pending_links:
-    "spine1:Eth1|leaf1:Eth1": 
-    subnet:10.10.10.0/30
-    applies:[spine1]
-    '''
 
 
+    # example in state/state_my_port.yaml
 
 
 
@@ -87,10 +70,14 @@ def validate_state(
         except ValueError:
             fail(f"validate_state: link {key}: network for link subnets must be written in CIDR notation, for example 10.10.10.0/24")
 
-        if net.subnet_of(underlay_pool):
+
+        if net.version not in (underlay_pool.version, core_pool.version):
+            fail(f"validate_state: link {key}: incorrect ip version")
+
+        if net.version == underlay_pool.version and net.subnet_of(underlay_pool):
             if net.prefixlen != underlay_mask:
                 fail(f"validate_state: underlay link {key}: prefix /{net.prefixlen} != /{underlay_mask}")
-        elif net.subnet_of(core_mask):
+        elif net.version == core_pool.version and net.subnet_of(core_pool):
             if net.prefixlen != core_mask:
                 fail(f"validate_state: core link {key}: prefix /{net.prefixlen} != /{core_mask}")
         else:
@@ -159,8 +146,11 @@ def validate_state(
             fail(f"validate_state: loopback {key}: network for loopbacks must be written in CIDR notation, for example 10.10.10.1/32")
             
 
+        if net.version not in (loopback_pool.version, core_loopback_pool.version):
+            fail(f"validate_state: loopback {key}: incorrect ip version")
 
-        if not net.subnet_of(loopback_pool) and not net.subnet_of(core_loopback_pool):
+
+        if not any(net.version == pool.version and net.subnet_of(pool) for pool in (loopback_pool, core_loopback_pool)):
             fail(f"validate_state: loopback {key}: {net} is outside {str(loopback_pool)} and {str(core_loopback_pool)}")
 
 

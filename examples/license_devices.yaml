@@ -1,0 +1,7 @@
+devices:
+  172.16.102.61: 
+    vendor: arista
+  172.16.102.62: 
+    vendor: arista
+    vrf: MGMT
+tftp_server: 172.16.102.100

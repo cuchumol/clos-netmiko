@@ -56,7 +56,7 @@ def validate_devices(devices: pd.DataFrame) -> bool:
     invalid_role = devices[~devices['role'].isin([r.value for r in Role])]
     if not invalid_role.empty:
         errors = True
-        table = Table(title='Invalid role (must be Spine or Leaf)', title_style='bold red', header_style='bold')
+        table = Table(title=f'Invalid role (must be in {[r.value for r in Role]})', title_style='bold red', header_style='bold')
         for col in devices.columns:
             table.add_column(str(col))
         for row in invalid_role.itertuples(index=False):

@@ -1,0 +1,176 @@
+pod: my_pod
+underlay_pool: 10.10.10.0/24
+mask: 31
+loopbacks_pool: 11.11.11.0/24
+links: {}
+loopbacks:
+  LEAF-1: 11.11.11.4/32
+  LEAF-2: 11.11.11.5/32
+  LEAF-3: 11.11.11.6/32
+  LEAF-4: 11.11.11.7/32
+  LEAF-5: 11.11.11.8/32
+  LEAF-6: 11.11.11.9/32
+  R-SERVER-1: 11.11.12.1/32
+  R-SERVER-2: 11.11.12.2/32
+  R-SERVER-3: 11.11.12.3/32
+  SPINE-1: 11.11.11.1/32
+  SPINE-2: 11.11.11.2/32
+  SPINE-3: 11.11.11.3/32
+provisioned:
+  LEAF-1: new
+  LEAF-2: new
+  LEAF-3: new
+  LEAF-4: new
+  LEAF-5: new
+  LEAF-6: new
+  R-SERVER-1: new
+  R-SERVER-2: new
+  R-SERVER-3: new
+  SPINE-1: new
+  SPINE-2: new
+  SPINE-3: new
+pending_links:
+  R-SERVER-1:Eth1/1|LEAF-1:Eth1/1:
+    subnet: 10.10.11.0/31
+    devices:
+    - R-SERVER-1
+    - LEAF-1
+    applied: []
+  R-SERVER-1:Eth1/2|LEAF-2:Eth1/1:
+    subnet: 10.10.11.2/31
+    devices:
+    - R-SERVER-1
+    - LEAF-2
+    applied: []
+  R-SERVER-2:Eth1/1|LEAF-1:Eth1/2:
+    subnet: 10.10.11.4/31
+    devices:
+    - R-SERVER-2
+    - LEAF-1
+    applied: []
+  R-SERVER-2:Eth1/2|LEAF-2:Eth1/2:
+    subnet: 10.10.11.6/31
+    devices:
+    - R-SERVER-2
+    - LEAF-2
+    applied: []
+  R-SERVER-3:Eth1/1|LEAF-1:Eth1/3:
+    subnet: 10.10.11.8/31
+    devices:
+    - R-SERVER-3
+    - LEAF-1
+    applied: []
+  R-SERVER-3:Eth1/2|LEAF-2:Eth1/3:
+    subnet: 10.10.11.10/31
+    devices:
+    - R-SERVER-3
+    - LEAF-2
+    applied: []
+  SPINE-1:Eth1/1|LEAF-1:Eth1/4:
+    subnet: 10.10.10.0/31
+    devices:
+    - SPINE-1
+    - LEAF-1
+    applied: []
+  SPINE-1:Eth1/2|LEAF-2:Eth1/4:
+    subnet: 10.10.10.2/31
+    devices:
+    - SPINE-1
+    - LEAF-2
+    applied: []
+  SPINE-1:Eth1/3|LEAF-3:Eth1/4:
+    subnet: 10.10.10.4/31
+    devices:
+    - SPINE-1
+    - LEAF-3
+    applied: []
+  SPINE-1:Eth1/4|LEAF-4:Eth1/4:
+    subnet: 10.10.10.6/31
+    devices:
+    - SPINE-1
+    - LEAF-4
+    applied: []
+  SPINE-1:Eth1/5|LEAF-5:Eth1/4:
+    subnet: 10.10.10.8/31
+    devices:
+    - SPINE-1
+    - LEAF-5
+    applied: []
+  SPINE-1:Eth1/6|LEAF-6:Eth1/4:
+    subnet: 10.10.10.10/31
+    devices:
+    - SPINE-1
+    - LEAF-6
+    applied: []
+  SPINE-2:Eth1/1|LEAF-1:Eth1/5:
+    subnet: 10.10.10.12/31
+    devices:
+    - SPINE-2
+    - LEAF-1
+    applied: []
+  SPINE-2:Eth1/2|LEAF-2:Eth1/5:
+    subnet: 10.10.10.14/31
+    devices:
+    - SPINE-2
+    - LEAF-2
+    applied: []
+  SPINE-2:Eth1/3|LEAF-3:Eth1/5:
+    subnet: 10.10.10.16/31
+    devices:
+    - SPINE-2
+    - LEAF-3
+    applied: []
+  SPINE-2:Eth1/4|LEAF-4:Eth1/5:
+    subnet: 10.10.10.18/31
+    devices:
+    - SPINE-2
+    - LEAF-4
+    applied: []
+  SPINE-2:Eth1/5|LEAF-5:Eth1/5:
+    subnet: 10.10.10.20/31
+    devices:
+    - SPINE-2
+    - LEAF-5
+    applied: []
+  SPINE-2:Eth1/6|LEAF-6:Eth1/5:
+    subnet: 10.10.10.22/31
+    devices:
+    - SPINE-2
+    - LEAF-6
+    applied: []
+  SPINE-3:Eth1/1|LEAF-1:Eth1/6:
+    subnet: 10.10.10.24/31
+    devices:
+    - SPINE-3
+    - LEAF-1
+    applied: []
+  SPINE-3:Eth1/2|LEAF-2:Eth1/6:
+    subnet: 10.10.10.26/31
+    devices:
+    - SPINE-3
+    - LEAF-2
+    applied: []
+  SPINE-3:Eth1/3|LEAF-3:Eth1/6:
+    subnet: 10.10.10.28/31
+    devices:
+    - SPINE-3
+    - LEAF-3
+    applied: []
+  SPINE-3:Eth1/4|LEAF-4:Eth1/6:
+    subnet: 10.10.10.30/31
+    devices:
+    - SPINE-3
+    - LEAF-4
+    applied: []
+  SPINE-3:Eth1/5|LEAF-5:Eth1/6:
+    subnet: 10.10.10.32/31
+    devices:
+    - SPINE-3
+    - LEAF-5
+    applied: []
+  SPINE-3:Eth1/6|LEAF-6:Eth1/6:
+    subnet: 10.10.10.34/31
+    devices:
+    - SPINE-3
+    - LEAF-6
+    applied: []

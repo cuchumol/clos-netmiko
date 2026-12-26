@@ -50,6 +50,7 @@ class VendorProfile:
 
 
 PROFILES: dict[str, VendorProfile] = {
+    
     'cisco': VendorProfile(
         name='cisco',
         prompt=_PROMPT,
@@ -59,6 +60,7 @@ PROFILES: dict[str, VendorProfile] = {
             'lldp run',
         )
     ),
+
     'arista': VendorProfile(
         name='arista',
         prompt=_PROMPT,

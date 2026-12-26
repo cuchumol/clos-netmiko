@@ -45,7 +45,6 @@ def mark_link_applied(hostname: str, state_info: StateInfo) -> None:
 
 def prepare_inputs(sheets: dict[str, pd.DataFrame], settings: Settings) -> tuple[pd.DataFrame, pd.DataFrame]:
     
-    ROLE_ORDER = {Role.SPINE: 0, Role.BRDR: 1, Role.LEAF: 2, Role.CORE: 3}
     #devices = sheets['devices'].drop_duplicates().sort_values(by=['role', 'mgmt ip'], ascending=[False, True]).reset_index(drop=True)
     devices = sheets['devices'].drop_duplicates().assign(
         _order=lambda d: d['role'].map({Role.SPINE: 0, Role.BRDR: 1, Role.LEAF: 2, Role.CORE: 3}), 
@@ -63,67 +62,82 @@ def prepare_inputs(sheets: dict[str, pd.DataFrame], settings: Settings) -> tuple
     if needed > available:
         fail(f"prepare_inputs: Range {settings.loopback_pool} is too small: need {needed}, have {available}.")
 
-    if 'topology' in sheets:
-        topology = sheets['topology'].drop_duplicates()
-    elif len(settings.leaf_ports) > 0 and settings.first_spine_port is not None:
+    #if 'topology' in sheets:
+        #topology = sheets['topology'].drop_duplicates()
+    #elif len(settings.leaf_ports) > 0 and settings.first_spine_port is not None:
 
-        console.print("[yellow]Sheet 'topology' not found, generating links from settings.yaml (ports).[/]")
+    console.print("[yellow]Sheet 'topology' not found, generating links from settings.yaml (ports).[/]")
 
-        spines = devices.loc[devices['role'] == Role.SPINE, 'hostname'].tolist()
-        leafs = devices.loc[(devices['role'] == Role.LEAF) | (devices['role'] == Role.BRDR), 'hostname'].tolist()
-        cores = devices.loc[devices['role'] == Role.CORE, 'hostname'].tolist()
-        brdrs = devices.loc[devices['role'] == Role.BRDR, 'hostname'].tolist()
+    spines = devices.loc[devices['role'] == Role.SPINE, 'hostname'].tolist()
+    leafs = devices.loc[(devices['role'] == Role.LEAF) | (devices['role'] == Role.BRDR), 'hostname'].tolist()
+    cores = devices.loc[devices['role'] == Role.CORE, 'hostname'].tolist()
+    brdrs = devices.loc[devices['role'] == Role.BRDR, 'hostname'].tolist()
 
-        if not spines or not leafs:
-            fail("prepare_inputs: cannot generate topology, need at least one spine and one leaf in devices sheet.")
 
-        rows = []
+    if len(settings.leaf_ports) < len(spines):
+        fail(f"prepare_inputs: need {len(spines)} dc_ports.leaf, have {len(settings.leaf_ports)}")
 
-        if '/' in settings.first_spine_port:
+    if len(settings.border_ports.border) < len(cores):
+        fail(f"prepare_inputs: not enough borders_ports.border for all core switches. add {len(cores) - len(settings.border_ports.border)} pors for borders_ports.border")
 
-            port = settings.first_spine_port.rpartition('/') 
-        else:
-            port_name, port = re.match(r'^(.*?)(\d+)$', settings.first_spine_port).groups()
-             
-            print(port, port_name)
-        for si, spine in enumerate(spines):
-            offset = 0
+    if len(settings.border_ports.core) < len(brdrs):
+        fail(f"prepare_inputs: not enough borders_ports.core for all border switches. add {len(brdrs) - len(settings.border_ports.core)} pors for borders_ports.core")
 
-            for leaf in leafs:
+
+    if settings.core_intra_ports and len(cores) != 2:
+        fail(f"prepare_inputs: core_ports.intra requires exactly 2 cores, found {len(cores)}")
+
+
+
+    if not spines or not leafs:
+        fail("prepare_inputs: cannot generate topology, need at least one spine and one leaf in devices sheet.")
+
+    rows = []
+
+    if '/' in settings.first_spine_port:
+
+        port = settings.first_spine_port.rpartition('/') 
+    else:
+        port_name, port = re.match(r'^(.*?)(\d+)$', settings.first_spine_port).groups()
+            
+    for si, spine in enumerate(spines):
+        offset = 0
+
+        for leaf in leafs:
+            rows.append({
+                'Device 1': leaf,
+                'Port 1': settings.leaf_ports[si],
+                'Device 2': spine,
+                'Port 2': f"{port[0]}/{int(port[2]) + offset}" if '/' in settings.first_spine_port else f"{port_name}{int(port) + offset}",
+            })
+
+            offset += 1
+
+    if len(settings.border_ports.border) > 0:
+        for ci, core in enumerate(cores):
+
+            for bi, brdr in enumerate(brdrs):
                 rows.append({
-                    'Device 1': leaf,
-                    'Port 1': settings.leaf_ports[si],
-                    'Device 2': spine,
-                    'Port 2': f"{port[0]}/{int(port[2]) + offset}" if '/' in settings.first_spine_port else f"{port_name}{int(port) + offset}",
+                    'Device 1': core,
+                    'Port 1': settings.border_ports.core[bi],
+                    'Device 2': brdr,
+                    'Port 2': settings.border_ports.border[ci],
+            
                 })
 
-                offset += 1
-
-        if len(settings.border_ports.border) > 0:
-            for ci, core in enumerate(cores):
-
-                for bi, brdr in enumerate(brdrs):
-                    rows.append({
-                        'Device 1': core,
-                        'Port 1': settings.border_ports.core[bi],
-                        'Device 2': brdr,
-                        'Port 2': settings.border_ports.border[ci],
-              
-                    })
-
-        for port in settings.core_intra_ports:
-            rows.append({
-                'Device 1': cores[0],
-                'Port 1': port,
-                'Device 2': cores[1],
-                'Port 2': port               
-            })
-            
-        topology = pd.DataFrame(rows)
-        with pd.option_context('display.max_rows', None, 'display.max_columns', None, 'display.width', None, 'display.max_colwidth', None):
-            print('\n', topology, '\n\n')
-    else:
-        fail("prepare_inputs: no 'topology' sheet in Excel and no ports.leaf / ports.first_spine in settings.")
+    for port in settings.core_intra_ports:
+        rows.append({
+            'Device 1': cores[0],
+            'Port 1': port,
+            'Device 2': cores[1],
+            'Port 2': port               
+        })
+        
+    topology = pd.DataFrame(rows)
+    with pd.option_context('display.max_rows', None, 'display.max_columns', None, 'display.width', None, 'display.max_colwidth', None):
+        print('\n', topology, '\n\n')
+    #else:
+    #    fail("prepare_inputs: no 'topology' sheet in Excel and no ports.leaf / ports.first_spine in settings.")
     
     topology[['IP Device 1',  'IP Device 2', 'Description Device 1', 'Description Device 2']] = None
     devices['loopback ip'] = None

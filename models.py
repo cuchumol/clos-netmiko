@@ -113,6 +113,18 @@ class Role(StrEnum):
     BRDR='BRDR'
     CORE='Core'
 
+    @classmethod
+    def _missing_(cls, value):
+        if isinstance(value, str):
+            normalized = value.strip().casefold()
+
+            for member in cls:
+                if member.value.casefold() == normalized:
+                    return member
+
+
+        return None
+
 
 @dataclass
 class Interface:
